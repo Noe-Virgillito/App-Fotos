@@ -1,10 +1,9 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { DisplayView } from './components/DisplayView';
 import { UploadView } from './components/UploadView';
-import { GoogleGenAI } from '@google/genai';
 
 const MentorIntro: React.FC<{ onDismiss: () => void }> = ({ onDismiss }) => {
   return (
@@ -51,7 +50,7 @@ const MentorIntro: React.FC<{ onDismiss: () => void }> = ({ onDismiss }) => {
 
         <button 
           onClick={onDismiss}
-          className="mt-8 w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-xl font-bold transition-all"
+          className="mt-8 w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-xl font-bold transition-all text-white"
         >
           ¡ENTENDIDO, MOSTRAR SISTEMA!
         </button>
@@ -81,7 +80,8 @@ const App: React.FC = () => {
             <UploadView />
           } 
         />
-        <Route path="*" element={<Navigate to="/display" />} />
+        <Route path="/" element={<Navigate to="/display" replace />} />
+        <Route path="*" element={<Navigate to="/display" replace />} />
       </Routes>
     </HashRouter>
   );

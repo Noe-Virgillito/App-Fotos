@@ -9,7 +9,7 @@ export const DisplayView: React.FC = () => {
   const [photos, setPhotos] = useState<Photo[]>(storageService.getPhotos());
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Generación dinámica del URL para el QR
+  // El URL se adapta automáticamente al dominio de Vercel
   const uploadUrl = `${window.location.origin}${window.location.pathname}#/upload`;
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export const DisplayView: React.FC = () => {
       if (photos.length > 1) {
         setCurrentIndex((prev) => (prev + 1) % photos.length);
       }
-    }, 10000);
+    }, 12000); // 12 segundos por foto para dar tiempo a disfrutarla
 
     return () => {
       window.removeEventListener('photostream_update' as any, handleUpdate);
@@ -37,93 +37,112 @@ export const DisplayView: React.FC = () => {
 
   return (
     <div className="h-full w-full flex flex-col md:flex-row bg-[#050505] overflow-hidden">
-      {/* Sidebar con QR */}
-      <div className="md:w-1/4 p-8 flex flex-col justify-between border-r border-white/5 bg-black z-20">
+      {/* Sidebar Profesional */}
+      <div className="md:w-1/4 p-10 flex flex-col justify-between border-r border-white/5 bg-black z-20">
         <div>
-          <div className="inline-block px-3 py-1 bg-blue-600/20 text-blue-400 rounded-full text-[10px] font-bold tracking-[0.2em] mb-4">
-            LIVE BROADCAST SYSTEM
+          <div className="flex items-center gap-2 mb-8">
+            <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+            <span className="text-[10px] font-bold tracking-[0.3em] text-gray-400">EN VIVO</span>
           </div>
-          <h2 className="text-4xl font-black mb-4 leading-none tracking-tight">
-            COMPARTE <br/><span className="text-blue-500">TU FOTO</span>
+          
+          <h2 className="text-5xl font-black mb-6 leading-[0.9] tracking-tighter">
+            TU FOTO EN <br/><span className="text-blue-500 italic">PANTALLA</span>
           </h2>
-          <p className="text-gray-500 text-sm mb-8 leading-relaxed">
-            Escanea el código con tu móvil y sube una foto. Aparecerá en pantalla en menos de 2 segundos.
+          
+          <p className="text-gray-400 text-sm mb-10 leading-relaxed border-l-2 border-blue-500 pl-4">
+            Usa tu propia cámara para capturar el momento. Sin registros, sin esperas.
           </p>
           
-          <div className="relative group">
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-            <div className="relative p-4 bg-white rounded-xl shadow-2xl">
-              <QRCodeSVG value={uploadUrl} size={window.innerWidth < 768 ? 150 : 220} level="H" includeMargin={true} />
+          <div className="relative group mx-auto md:mx-0">
+            <div className="absolute -inset-2 bg-gradient-to-r from-blue-600 to-cyan-400 rounded-3xl blur-xl opacity-20 group-hover:opacity-40 transition duration-1000"></div>
+            <div className="relative p-6 bg-white rounded-2xl shadow-2xl flex justify-center">
+              <QRCodeSVG value={uploadUrl} size={180} level="H" includeMargin={false} />
+            </div>
+            <div className="text-center mt-4 text-[10px] text-gray-600 font-bold tracking-widest uppercase">
+              Escanea para comenzar
             </div>
           </div>
         </div>
 
         <div className="hidden md:block">
-          <div className="text-[10px] text-gray-600 font-bold uppercase tracking-widest mb-4">Recién llegadas</div>
+          <div className="flex justify-between items-center mb-4">
+            <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Feed Reciente</span>
+            <span className="text-[10px] text-blue-500 font-bold">{photos.length} fotos</span>
+          </div>
           <div className="grid grid-cols-3 gap-2">
             {photos.slice(0, 6).map((p) => (
               <motion.img 
                 layoutId={p.id}
                 key={p.id} 
                 src={p.url} 
-                className="w-full aspect-square object-cover rounded-md border border-white/5 opacity-50" 
+                className="w-full aspect-square object-cover rounded-lg border border-white/10 grayscale hover:grayscale-0 transition-all duration-500" 
               />
             ))}
           </div>
         </div>
       </div>
 
-      {/* Main Display Area */}
-      <div className="flex-1 relative bg-black flex items-center justify-center p-8 overflow-hidden">
+      {/* Galería Principal */}
+      <div className="flex-1 relative bg-[#020202] flex items-center justify-center p-12 overflow-hidden">
         <AnimatePresence mode="wait">
           {photos.length > 0 ? (
             <motion.div
               key={photos[currentIndex]?.id}
-              initial={{ opacity: 0, scale: 1.1, filter: 'blur(20px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, scale: 0.9, filter: 'blur(20px)' }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, scale: 0.95, y: 30 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 1.05, filter: 'blur(30px)' }}
+              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
               className="relative w-full h-full flex items-center justify-center"
             >
               <img 
                 src={photos[currentIndex].url} 
-                className="max-w-full max-h-full rounded-2xl shadow-[0_0_100px_rgba(59,130,246,0.15)] object-contain" 
-                alt="Broadcast content"
+                className="max-w-full max-h-full rounded-[2rem] shadow-[0_40px_100px_rgba(0,0,0,0.8)] border border-white/5 object-contain" 
+                alt="Broadcast"
               />
-              <motion.div 
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="absolute bottom-8 left-8 right-8 p-8 bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-blue-500 to-purple-600 flex items-center justify-center font-bold text-xl">
-                    {photos[currentIndex].author?.charAt(0).toUpperCase() || 'I'}
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-white">{photos[currentIndex].author || 'Invitado Anónimo'}</h3>
-                    <p className="text-blue-400 text-sm font-medium">Publicado ahora mismo</p>
-                  </div>
-                </div>
-              </motion.div>
+              
+              <div className="absolute bottom-10 left-10 overflow-hidden rounded-2xl">
+                <motion.div 
+                  initial={{ x: -100, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ delay: 0.4 }}
+                  className="bg-black/40 backdrop-blur-2xl border border-white/10 p-6 pr-12"
+                >
+                  <p className="text-blue-400 text-[10px] font-bold tracking-widest mb-1 uppercase">Capturado por</p>
+                  <h3 className="text-2xl font-bold text-white tracking-tight">
+                    {photos[currentIndex].author || 'Invitado Especial'}
+                  </h3>
+                </motion.div>
+              </div>
             </motion.div>
           ) : (
-            <div className="flex flex-col items-center text-center">
-              <div className="relative mb-8">
-                <div className="w-24 h-24 border-2 border-blue-500/20 rounded-full flex items-center justify-center animate-pulse">
-                  <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+            <div className="flex flex-col items-center">
+              <div className="w-32 h-32 relative mb-10">
+                <div className="absolute inset-0 border-2 border-blue-500/20 rounded-full animate-ping"></div>
+                <div className="absolute inset-4 border-2 border-blue-500/40 rounded-full animate-pulse"></div>
+                <div className="absolute inset-0 flex items-center justify-center">
+                   <svg className="w-12 h-12 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                   </svg>
                 </div>
               </div>
-              <h2 className="text-3xl font-light text-gray-400">Inicia el flujo enviando la primera foto</h2>
+              <h2 className="text-2xl font-medium text-gray-500 tracking-wide">Esperando la primera captura...</h2>
+              <p className="text-gray-700 mt-2 text-sm">Escanea el QR de la izquierda para comenzar</p>
             </div>
           )}
         </AnimatePresence>
 
-        {/* Botón Secreto de Administración (Invisible, esquina inferior derecha) */}
+        {/* Branding Sutil Inferior */}
+        <div className="absolute bottom-6 right-10 flex items-center gap-3 opacity-30 grayscale">
+           <span className="text-[10px] font-bold tracking-widest text-gray-400">POWERED BY PHOTOSTREAM PRO</span>
+           <div className="w-6 h-6 bg-white rounded-md"></div>
+        </div>
+
+        {/* Reset Secreto */}
         <button 
-          onClick={() => { if(confirm('¿Reiniciar todas las fotos?')) storageService.clearAll(); }}
-          className="absolute bottom-2 right-2 w-10 h-10 opacity-0 hover:opacity-10 transition-opacity bg-white/10 rounded-full z-50 text-[8px]"
+          onClick={() => { if(confirm('¿Deseas reiniciar la galería del evento?')) storageService.clearAll(); }}
+          className="absolute bottom-2 right-2 w-8 h-8 opacity-0 hover:opacity-10 cursor-default"
         >
-          RESET
+          R
         </button>
       </div>
     </div>
