@@ -1,0 +1,7 @@
+{
+  "name": "PhotoStream Pro - Mentor Edition",
+  "description": "A professional real-time photo gallery system with QR-based uploads, seamless animations, and white-label branding.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
